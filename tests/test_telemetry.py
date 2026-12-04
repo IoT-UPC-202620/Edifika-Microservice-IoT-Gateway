@@ -218,3 +218,21 @@ def test_temperature_out_of_range_is_invalid_and_three_raise_fault(gw):
         gw.router.handle(topic, raw)
     alerts = [json.loads(e.payload) for e in Outbox.select().order_by(Outbox.id) if e.kind == "alert"]
     assert any(a.get("alert") == "sensor_fault_temperature" and a.get("state") == "raised" for a in alerts)
+
+
+# --- Presence lights: one reading per state change (1 = on, 0 = off) ----------------
+def test_light_state_changes_are_stored_and_forwarded(gw, node):
+    reading(gw, "light", 1.0, unit="state")
+    reading(gw, "light", 0.0, unit="state")
+    assert [(r.sensor, r.value, r.valid) for r in SensorReading.select().order_by(SensorReading.id)] == [
+        ("light", 1.0, True), ("light", 0.0, True)]
+    forwarded = events("reading")
+    assert [(e["sensor"], e["value"], e["unit"]) for e in forwarded] == [("light", 1.0, "state"), ("light", 0.0, "state")]
+    assert all("levelPct" not in e for e in forwarded)
+
+
+@pytest.mark.parametrize("bad", [2.0, -1.0, None])
+def test_light_state_outside_zero_one_is_invalid(gw, node, bad):
+    reading(gw, "light", bad, unit="state")
+    assert SensorReading.get().valid is False
+    assert events("reading") == []
