@@ -77,7 +77,7 @@ class DeviceSettingsSchema(Schema):
 
 class ReadingQuerySchema(Schema):
     deviceId = fields.String(load_default=None)
-    sensor = fields.String(load_default=None, validate=validate.OneOf(["humidity", "ultrasonic"]))
+    sensor = fields.String(load_default=None, validate=validate.OneOf(["humidity", "ultrasonic", "light"]))
     includeInvalid = fields.Boolean(load_default=False)
     limit = fields.Integer(load_default=100, validate=validate.Range(min=1, max=1000))
 

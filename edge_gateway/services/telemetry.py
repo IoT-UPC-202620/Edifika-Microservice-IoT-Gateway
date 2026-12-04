@@ -14,7 +14,8 @@ VALID_RANGES = {
     "humidity": (0.0, 100.0),
     "ultrasonic": (2.0, 400.0),
     "temperature": (-40.0, 85.0),
-}  # %, cm, °C
+    "light": (0.0, 1.0),
+}  # %, cm, °C, presence lights state (1 = on, 0 = off)
 CLOCK_TOLERANCE_S = 300
 
 DEFAULTS = {
