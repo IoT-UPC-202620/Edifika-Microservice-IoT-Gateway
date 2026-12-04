@@ -11,3 +11,5 @@ data/
 .env
 .idea/
 .vscode/
+.env.*
+!.env.cloud.example
