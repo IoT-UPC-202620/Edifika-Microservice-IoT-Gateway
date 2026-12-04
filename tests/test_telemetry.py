@@ -236,3 +236,20 @@ def test_light_state_outside_zero_one_is_invalid(gw, node, bad):
     reading(gw, "light", bad, unit="state")
     assert SensorReading.get().valid is False
     assert events("reading") == []
+
+
+# --- Irrigation: soil moisture (%) and sprinkler state (1 = watering, 0 = stopped) --------
+def test_irrigation_readings_are_stored_and_forwarded(gw, node):
+    reading(gw, "soil_moisture", 22.0, unit="%")
+    reading(gw, "sprinkler", 1.0, unit="state")
+    reading(gw, "sprinkler", 0.0, unit="state")
+    forwarded = events("reading")
+    assert [(e["sensor"], e["value"], e["unit"]) for e in forwarded] == [
+        ("soil_moisture", 22.0, "%"), ("sprinkler", 1.0, "state"), ("sprinkler", 0.0, "state")]
+
+
+@pytest.mark.parametrize("sensor,bad", [("soil_moisture", 120.0), ("soil_moisture", -5.0), ("sprinkler", 2.0)])
+def test_irrigation_values_out_of_range_are_invalid(gw, node, sensor, bad):
+    reading(gw, sensor, bad, unit="state" if sensor == "sprinkler" else "%")
+    assert SensorReading.get().valid is False
+    assert events("reading") == []

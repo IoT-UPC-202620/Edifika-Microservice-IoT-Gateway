@@ -16,6 +16,9 @@ Gateway -> Node (published by the gateway):
     enroll ({active, seconds?}: enrollment mode, the next card is reported on `enrollment`),
     identify ({seconds?}: blink and beep; the only command sent to a node that is not adopted)
 
+Irrigation nodes report `soil_moisture` (%) periodically and `sprinkler` (1 = watering,
+0 = stopped) once per change.
+
 `ts` is the node clock in epoch seconds. A reading `value` may be null when the
 sensor produced no measurement (for example, an ultrasonic sensor without echo).
 """
@@ -108,7 +111,7 @@ class AccessSchema(_Message):
 
 class ReadingSchema(_Message):
     sensor = fields.String(
-        required=True, validate=validate.OneOf(["humidity", "ultrasonic", "temperature", "light"])
+        required=True, validate=validate.OneOf(["humidity", "ultrasonic", "temperature", "light", "soil_moisture", "sprinkler"])
     )
     value = fields.Float(required=True, allow_none=True)
     unit = fields.String(load_default="")
@@ -127,7 +130,7 @@ class EnrollmentSchema(_Message):
     credential = fields.String(required=True, validate=validate.Length(min=1, max=128))
 
 
-CAPABILITY_NAMES = ["RFID", "LOCK", "BUZZER", "OLED", "RGB_LED", "TEMPERATURE", "HUMIDITY"]
+CAPABILITY_NAMES = ["RFID", "LOCK", "BUZZER", "OLED", "RGB_LED", "TEMPERATURE", "HUMIDITY", "SOIL_MOISTURE", "SPRINKLER"]
 
 
 class AnnounceSchema(_Message):
